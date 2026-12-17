@@ -49,6 +49,8 @@
 #                    `poe-signed-corim` root (which the synthetic fixtures never
 #                    exercise), and that each committed .diag round-trips to its
 #                    .cbor. Authoritative where it uses the Ruby `cddl` gate.
+#                    The actuals are `#1.0`; they are checked with the profile
+#                    identifier widened to the prior minor (see Engine 6).
 #
 # All tools are provisioned by the devcontainer; see .devcontainer. Engine 1
 # requires the Ruby `cddl` gem and the base CoRIM grammar (fetched by
@@ -82,14 +84,17 @@ CORIM_CLI="${CORIM_CLI:-corim-cli}"
 PYCDDL_PY="${PYCDDL_PY:-$HOME/.local/share/poe-tools/cddlvenv/bin/python}"
 ROOT_RULE="${ROOT_RULE:-poe-signed-corim}"
 PAYLOAD_RULE="${PAYLOAD_RULE:-poe-tagged-unsigned-corim-map}"
-PROFILE_ID="${PROFILE_ID:-tag:intel.com,2026:tee.poe#1.0}"
+PROFILE_ID="${PROFILE_ID:-tag:intel.com,2026:tee.poe#1.1}"
 BASE_CDDL="${BASE_CDDL:-cddl/imports/corim-autogen.cddl}"
 
 # Positives MUST be accepted by base CoRIM and by this profile.
-POSITIVES="poe-golden poe-golden-tstr-id poe-golden-leaf-only poe-golden-fwdcompat poe-golden-es384-legacy poe-golden-kid-unprotected"
+POSITIVES="poe-golden poe-golden-tstr-id poe-golden-leaf-only poe-golden-fwdcompat poe-golden-es384-legacy poe-golden-kid-unprotected poe-golden-x5t-sha256 poe-golden-no-x5t"
 # Negatives MUST be rejected by the PAIR. Either side may be the one that catches
 # it -- poe-negative-base-binds is caught by base alone, which is the point.
 NEGATIVES="poe-negative-bare poe-negative-untagged-profile poe-negative-base-binds"
+# Header-level negatives: payload identical to golden, so only the envelope root
+# (Engine 1b) can reject them. Kept out of NEGATIVES on purpose.
+HEADER_NEGATIVES="poe-negative-x5t-sha512 poe-negative-x5t-short poe-negative-x5t-unprotected"
 
 golden="$FIXTURES_DIR/poe-golden.cbor"
 fwd="$FIXTURES_DIR/poe-golden-fwdcompat.cbor"
@@ -106,7 +111,7 @@ note() { printf '%s\n' "$*"; }
 ok()   { printf '  OK:   %s\n' "$*"; }
 bad()  { printf '  FAIL: %s\n' "$*"; fail=1; }
 
-for f in $POSITIVES $NEGATIVES; do
+for f in $POSITIVES $NEGATIVES $HEADER_NEGATIVES; do
   [[ -f "$FIXTURES_DIR/$f.cbor" ]] \
     || { echo "error: missing fixture $FIXTURES_DIR/$f.cbor (run 'make fixtures')" >&2; exit 2; }
 done
@@ -187,21 +192,34 @@ for f in $NEGATIVES; do
   fi
 done
 
-# --- Engine 1b: COSE header placement -- kid bucket [AUTHORITATIVE] --------------
+# --- Engine 1b: COSE headers -- kid bucket, x5t [AUTHORITATIVE] -----------------
 # The payload engines above extract element [2] and never see the COSE headers, so
-# kid's bucket is invisible to them. Validate the FULL envelope against the
+# header shapes are invisible to them. Validate the FULL envelope against the
 # profile's poe-signed-corim root to prove the grammar accepts kid in EITHER
-# header map: poe-golden carries it in the protected map,
-# poe-golden-kid-unprotected in the unprotected map. (CDDL cannot enforce
-# exactly-one-bucket; that is prose.)
-note "COSE header placement (kid accepted in either bucket, $ROOT_RULE root):"
+# header map (poe-golden: protected, poe-golden-kid-unprotected: unprotected),
+# accepts the protected x5t with SHA-384 (poe-golden) or SHA-256
+# (poe-golden-x5t-sha256) or absent (poe-golden-no-x5t), and rejects an x5t
+# with another hash algorithm, a wrong-length value, or in the unprotected map.
+# (CDDL cannot enforce kid's exactly-one-bucket or the x5t-to-leaf hash match;
+# those are prose, and Verifier logic outside this suite.)
+note "COSE headers (kid in either bucket, x5t optional, $ROOT_RULE root):"
 { echo "poe-signed-root = $ROOT_RULE"; echo; cat "$PROFILE_CDDL"; } > "$work/signed.cddl"
-for pair in poe-golden:protected poe-golden-kid-unprotected:unprotected; do
-  f="${pair%%:*}"; bucket="${pair##*:}"
+for pair in "poe-golden:kid in protected header, x5t SHA-384" \
+            "poe-golden-kid-unprotected:kid in unprotected header" \
+            "poe-golden-x5t-sha256:x5t SHA-256" \
+            "poe-golden-no-x5t:x5t absent (opt-out)"; do
+  f="${pair%%:*}"; what="${pair#*:}"
   if accepts "$work/signed.cddl" "$FIXTURES_DIR/$f.cbor"; then
-    ok "$f envelope accepted (kid in $bucket header)"
+    ok "$f envelope accepted ($what)"
   else
-    bad "$f envelope REJECTED by $ROOT_RULE (kid in $bucket header)"
+    bad "$f envelope REJECTED by $ROOT_RULE ($what)"
+  fi
+done
+for f in $HEADER_NEGATIVES; do
+  if accepts "$work/signed.cddl" "$FIXTURES_DIR/$f.cbor"; then
+    bad "$f envelope accepted -- the fixture no longer exercises a defect"
+  else
+    ok "$f envelope rejected by $ROOT_RULE"
   fi
 done
 
@@ -290,8 +308,15 @@ fi
 # placements of kid and both alg code points:
 #   - poe-corim-1.0-*             : kid in the protected header, alg -51 (ESP384)
 #   - poe-corim-1.0-*-kid-unprot  : kid in the unprotected header, alg -35 (ES384)
-note "real-world examples (cddl/examples, Intel-tooling actuals) [AUTHORITATIVE]:"
-{ echo "poe-signed-root = $ROOT_RULE"; echo; cat "$PROFILE_CDDL"; } > "$work/signed.cddl"
+# The actuals carry the prior minor identifier `#1.0` (and no x5t). A Verifier
+# MUST accept any `#1.<minor>` (Profile section), so they are validated against
+# the current grammar with ONLY the identifier widened to admit `#1.0`; every
+# other rule applies unchanged.
+note "real-world examples (cddl/examples, Intel-tooling actuals, #1.0) [AUTHORITATIVE]:"
+PRIOR_MINOR_ID="${PROFILE_ID%#*}#1.0"
+prior_minor() { echo; echo "poe-profile-id /= #6.32(\"$PRIOR_MINOR_ID\")"; }
+{ echo "poe-payload-root = $PAYLOAD_RULE"; echo; cat "$PROFILE_CDDL"; prior_minor; } > "$work/profile-1.0.cddl"
+{ echo "poe-signed-root = $ROOT_RULE"; echo; cat "$PROFILE_CDDL"; prior_minor; } > "$work/signed-1.0.cddl"
 
 check_example_pair() {   # <unsigned-base> <signed-base> <label>
   local ub="$1" sb="$2" label="$3"
@@ -309,13 +334,13 @@ PY
   then ok "$label: unsigned is byte-identical to the signed envelope payload"
   else bad "$label: unsigned != signed envelope payload"; fi
   # authoritative: unsigned payload accepted by base CoRIM AND the profile.
-  if accepts "$work/base.cddl" "$u" && accepts "$work/profile.cddl" "$u"; then
+  if accepts "$work/base.cddl" "$u" && accepts "$work/profile-1.0.cddl" "$u"; then
     ok "$label: unsigned accepted by base CoRIM and by the profile"
   else
     bad "$label: unsigned REJECTED by base or profile"
   fi
   # authoritative: signed envelope accepted by the profile's poe-signed-corim root.
-  if accepts "$work/signed.cddl" "$s"; then
+  if accepts "$work/signed-1.0.cddl" "$s"; then
     ok "$label: signed accepted by the profile ($ROOT_RULE envelope root)"
   else
     bad "$label: signed REJECTED by the profile envelope root"

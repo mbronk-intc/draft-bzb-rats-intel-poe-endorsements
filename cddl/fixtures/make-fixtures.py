@@ -5,8 +5,10 @@ Deterministic, dependency-light (needs only `cbor2`). Produces the CBOR files
 under this directory:
 
   poe-golden.cbor            -- a minimal, base-correct signed POE CoRIM
-                                (COSE_Sign1 / #6.18). MUST be accepted by both the
-                                base CoRIM decoder and this profile.
+                                (COSE_Sign1 / #6.18), carrying the protected
+                                `x5t` (label 34) a `#1.1` producer SHOULD emit.
+                                MUST be accepted by both the base CoRIM decoder
+                                and this profile.
   poe-golden-fwdcompat.cbor  -- the golden CoRIM plus the optional top-level keys
                                 (dependent-rims, CoRIM-level entities) that this
                                 profile leaves as `any`. MUST still be accepted --
@@ -39,6 +41,16 @@ under this directory:
                                 is exercised only by the envelope-root
                                 (`poe-signed-corim`) engine, not the payload
                                 engines.
+  poe-golden-x5t-sha256.cbor -- the golden CoRIM with `x5t` hashed with SHA-256
+                                (-16) instead of the recommended SHA-384 (-43).
+                                MUST be accepted -- the profile admits both;
+                                every other `x5t` fixture uses -43. Envelope-root
+                                engine only (payload identical to golden).
+  poe-golden-no-x5t.cbor     -- the golden CoRIM WITHOUT the protected `x5t`.
+                                MUST be accepted -- `x5t` is a SHOULD, and
+                                omitting it is the documented opt-out that keeps
+                                the leaf certificate refreshable. Envelope-root
+                                engine only (payload identical to golden).
 
 Negatives -- each MUST be rejected by base CoRIM, by this profile, or by both; a
 fixture accepted by BOTH no longer exercises a defect. Which side catches it is
@@ -66,16 +78,34 @@ the same defect.
                                 proves the suite really composes with base: drop
                                 the base root and this is what starts passing.
 
+Header-level negatives -- the payload is identical to golden, so only the
+envelope root (`poe-signed-corim`) can reject them; they are checked there, not
+with the payload negatives above.
+
+  poe-negative-x5t-sha512.cbor
+                             -- protected `x5t` hashed with SHA-512 (-44), which
+                                the profile does not admit (only -43 and -16).
+                                MUST be rejected by the envelope root.
+  poe-negative-x5t-short.cbor
+                             -- protected `x5t` naming SHA-384 (-43) but carrying
+                                a 32-byte value. MUST be rejected by the envelope
+                                root (wrong hash length).
+  poe-negative-x5t-unprotected.cbor
+                             -- `x5t` in the UNPROTECTED header (and not in the
+                                protected one). MUST be rejected by the envelope
+                                root: the unprotected map excludes label 34.
+
 The signature and key material are placeholders: these fixtures exercise the CBOR
 *structure* only. Regenerate with `make fixtures` after any wire-shape change.
 """
+import hashlib
 import os
 import cbor2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIID_ENV_OID = bytes.fromhex("6086480186F84D010D020601")   # 2.16.840.1.113741.1.13.2.6.1
 OWNER_OID = bytes.fromhex("6086480186F84D010D020C01")      # 2.16.840.1.113741.1.13.2.12.1
-PROFILE_ID = "tag:intel.com,2026:tee.poe#1.0"
+PROFILE_ID = "tag:intel.com,2026:tee.poe#1.1"
 
 
 def _tag(n, v):
@@ -99,7 +129,8 @@ def _comid(bare=False, tstr_id=False):
 
 def _signed_corim(bare=False, fwdcompat=False, tstr_id=False, single_cert=False,
                   untagged_profile=False, base_illegal_locator=False, alg=-51,
-                  kid_unprotected=False):
+                  kid_unprotected=False, x5t_alg=-43, x5t_short=False,
+                  x5t_unprotected=False):
     corim_map = {
         0: "corim-id.example" if tstr_id else bytes(16),
         1: [_tag(506, cbor2.dumps(_comid(bare, tstr_id)))],   # #6.506(bstr .cbor concise-mid-tag)
@@ -120,13 +151,28 @@ def _signed_corim(bare=False, fwdcompat=False, tstr_id=False, single_cert=False,
     if not kid_unprotected:
         prot[4] = bytes(48)          # kid: RFC 9679 thumbprint, protected bucket
     prot[15] = {1: "csp.example"}
-    protected = cbor2.dumps(prot)
     # x5chain (COSE_X509, RFC 9360): a single cert is a BARE bstr; two-or-more
     # use the array form. single_cert exercises the bare-bstr leaf-only shape.
-    x5chain = bytes(64) if single_cert else [bytes(64), bytes(64)]
+    # Distinct placeholder bytes per certificate so the leaf is identifiable.
+    leaf = bytes(64)
+    x5chain = leaf if single_cert else [leaf, bytes([1]) * 64]
+    # x5t (RFC 9360): [hashAlg, hash over the leaf DER], protected bucket only.
+    # x5t_alg=None omits it (the opt-out). -43 = SHA-384 (recommended),
+    # -16 = SHA-256 (admitted), -44 = SHA-512 (not admitted; negative only).
+    # x5t_short pairs -43 with a 32-byte value; x5t_unprotected moves x5t to
+    # the unprotected bucket. Both are header negatives.
+    x5t = None
+    if x5t_alg is not None:
+        digest = {-43: hashlib.sha384, -16: hashlib.sha256, -44: hashlib.sha512}[x5t_alg]
+        x5t = [x5t_alg, digest(leaf).digest()[:32] if x5t_short else digest(leaf).digest()]
+        if not x5t_unprotected:
+            prot[34] = x5t
+    protected = cbor2.dumps(prot)
     unprotected = {33: x5chain}
     if kid_unprotected:
         unprotected[4] = bytes(48)   # kid in the unprotected bucket (? 4 arm)
+    if x5t is not None and x5t_unprotected:
+        unprotected[34] = x5t        # x5t in the wrong bucket (negative)
     return cbor2.dumps(_tag(18, [protected, unprotected, payload, bytes(96)]))
 
 
@@ -138,9 +184,14 @@ def main():
         "poe-golden-leaf-only.cbor": _signed_corim(single_cert=True),
         "poe-golden-es384-legacy.cbor": _signed_corim(alg=-35),
         "poe-golden-kid-unprotected.cbor": _signed_corim(kid_unprotected=True),
+        "poe-golden-x5t-sha256.cbor": _signed_corim(x5t_alg=-16),
+        "poe-golden-no-x5t.cbor": _signed_corim(x5t_alg=None),
         "poe-negative-bare.cbor": _signed_corim(bare=True),
         "poe-negative-untagged-profile.cbor": _signed_corim(untagged_profile=True),
         "poe-negative-base-binds.cbor": _signed_corim(base_illegal_locator=True),
+        "poe-negative-x5t-sha512.cbor": _signed_corim(x5t_alg=-44),
+        "poe-negative-x5t-short.cbor": _signed_corim(x5t_short=True),
+        "poe-negative-x5t-unprotected.cbor": _signed_corim(x5t_unprotected=True),
     }
     for name, data in out.items():
         with open(os.path.join(HERE, name), "wb") as fh:
