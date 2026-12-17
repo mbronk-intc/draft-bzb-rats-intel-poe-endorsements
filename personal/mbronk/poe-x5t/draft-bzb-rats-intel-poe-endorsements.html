@@ -20,7 +20,7 @@ platform itself.
        This document defines POE as a profile of the IETF Concise Reference
 Integrity Manifest (CoRIM) data model. 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="attestation" name="keyword">
 <meta content="corim" name="keyword">
 <meta content="endorsement" name="keyword">
@@ -29,19 +29,19 @@ Integrity Manifest (CoRIM) data model.
 <meta content="tdx" name="keyword">
 <meta content="draft-bzb-rats-intel-poe-endorsements-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.7
-    ConfigArgParse 1.7.7
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.11.10
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.8.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-bzb-rats-intel-poe-endorsements.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1042,7 +1042,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1057,11 +1057,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">Intel POE CoRIM Profile</td>
-<td class="right">September 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Bronk, et al.</td>
-<td class="center">Expires 1 April 2027</td>
+<td class="center">Expires 20 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1074,12 +1074,12 @@ svg {
 <dd class="internet-draft">draft-bzb-rats-intel-poe-endorsements-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-09-28" class="published">28 September 2026</time>
+<time datetime="2026-12-17" class="published">17 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-04-01">1 April 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-20">20 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1141,7 +1141,7 @@ Integrity Manifest (CoRIM) data model.<a href="#section-abstract-2" class="pilcr
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 1 April 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 20 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1256,13 +1256,16 @@ Integrity Manifest (CoRIM) data model.<a href="#section-abstract-2" class="pilcr
                 <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-issuer-trust" class="internal xref">Issuer trust</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
-                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-issuer-is-not-necessarily-o" class="internal xref">Issuer is not necessarily Owner</a></p>
+                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-end-entity-certificate-bind" class="internal xref">End-entity certificate binding</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
-                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-revocation" class="internal xref">Revocation</a></p>
+                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-issuer-is-not-necessarily-o" class="internal xref">Issuer is not necessarily Owner</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.4">
-                <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-piid-confidentiality" class="internal xref">PIID confidentiality</a></p>
+                <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-revocation" class="internal xref">Revocation</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.5">
+                <p id="section-toc.1-1.7.2.5.1"><a href="#section-7.5" class="auto internal xref">7.5</a>.  <a href="#name-piid-confidentiality" class="internal xref">PIID confidentiality</a></p>
 </li>
             </ul>
 </li>
@@ -1429,7 +1432,7 @@ claim.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
 / corim-map / {
   / id           / 0 : ...,            ; per-instance identifier
   / tags         / 1 : [ &lt;&lt; concise-mid-tag &gt;&gt; ],
-  / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.0"),
+  / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.1"),
   / rim-validity / 4 : { ... }         ; endorsement validity window
 }
 
@@ -1460,7 +1463,7 @@ asymmetric conformance model: a producer emits only what this profile
 defines, while a Verifier tolerates unknown additions so that a future
 <code>#1.&lt;minor&gt;</code> revision stays backward compatible (see <a href="#profile-id" class="auto internal xref">Section 3.5.3</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.1-2">The accompanying CDDL (<a href="#cddl" class="auto internal xref">Appendix A</a>) is a <em>producer</em> (emission) grammar: its
-closed maps state what a conformant <code>#1.0</code> producer emits, not what a
+closed maps state what a conformant <code>#1.1</code> producer emits, not what a
 Verifier rejects. Verifier tolerance is normative in this section and is
 not expressible in CDDL, as a closed map cannot admit unknown members
 while still constraining the known ones.<a href="#section-3.1-2" class="pilcrow">¶</a></p>
@@ -1469,7 +1472,7 @@ while still constraining the known ones.<a href="#section-3.1-2" class="pilcrow"
           <h4 id="name-producer-requirements">
 <a href="#section-3.1.1" class="section-number selfRef">3.1.1. </a><a href="#name-producer-requirements" class="section-name selfRef">Producer requirements</a>
           </h4>
-<p id="section-3.1.1-1">A producer conforming to this profile (version <code>#1.0</code>) <span class="bcp14">SHOULD NOT</span> emit
+<p id="section-3.1.1-1">A producer conforming to this profile (version <code>#1.1</code>) <span class="bcp14">SHOULD NOT</span> emit
 top-level CoRIM keys other than those this profile defines
 (<a href="#corim-id" class="auto internal xref">Section 3.5.1</a>, <a href="#tags-cardinality" class="auto internal xref">Section 3.5.2</a>, <a href="#profile-id" class="auto internal xref">Section 3.5.3</a>, <a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>,
 and the optional base fields below), and <span class="bcp14">MUST NOT</span>:<a href="#section-3.1.1-1" class="pilcrow">¶</a></p>
@@ -1514,12 +1517,22 @@ producer has flagged critical);<a href="#section-3.1.2-2.1.1" class="pilcrow">¶
               <p id="section-3.1.2-2.2.1">a <code>/ profile / 3</code> mismatch;<a href="#section-3.1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.1.2-2.3">
-              <p id="section-3.1.2-2.3.1">a cardinality violation (<a href="#tags-cardinality" class="auto internal xref">Section 3.5.2</a>, <a href="#single-record" class="auto internal xref">Section 4.2</a>); or<a href="#section-3.1.2-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-3.1.2-2.3.1">a cardinality violation (<a href="#tags-cardinality" class="auto internal xref">Section 3.5.2</a>, <a href="#single-record" class="auto internal xref">Section 4.2</a>);<a href="#section-3.1.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.1.2-2.4">
-              <p id="section-3.1.2-2.4.1">a <code>measurement-map.authorized-by</code> (issuer authorisation is conveyed
+              <p id="section-3.1.2-2.4.1">an <code>x5t</code> in the unprotected header, including one present in both
+headers (<span>[<a href="#RFC9052" class="cite xref">RFC9052</a>]</span>, Section 3);<a href="#section-3.1.2-2.4.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-3.1.2-2.5">
+              <p id="section-3.1.2-2.5.1">a protected <code>x5t</code> with a hash algorithm other than SHA-384 (<code>-43</code>)
+or SHA-256 (<code>-16</code>), a hash value of the wrong length, or a hash
+value that does not match the <code>x5chain</code> leaf certificate
+(<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>); or<a href="#section-3.1.2-2.5.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-3.1.2-2.6">
+              <p id="section-3.1.2-2.6.1">a <code>measurement-map.authorized-by</code> (issuer authorisation is conveyed
 by the COSE <code>x5chain</code> trust chain, not by a per-measurement key; see
-<a href="#conditions" class="auto internal xref">Section 4.3</a> and <a href="#endorsements" class="auto internal xref">Section 4.4</a>).<a href="#section-3.1.2-2.4.1" class="pilcrow">¶</a></p>
+<a href="#conditions" class="auto internal xref">Section 4.3</a> and <a href="#endorsements" class="auto internal xref">Section 4.4</a>).<a href="#section-3.1.2-2.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-3.1.2-3">Thus <code>/ entities / 5</code>, <code>tag-version</code>, and the <code>environment.class</code>
@@ -1581,7 +1594,7 @@ Thumbprint (<span>[<a href="#RFC9679" class="cite xref">RFC9679</a>]</span>) of 
 either the protected or the unprotected header. The CDDL lists it as
 optional (<code>? 4 =&gt; bstr</code>) in both maps, but <code>kid</code> <span class="bcp14">MUST</span> appear in
 exactly one -- never both, never neither (a constraint the CDDL
-cannot express). The Intel #1.0 generator emits it in the protected
+cannot express). The Intel generator emits it in the protected
 header; either placement is conformant and a Verifier <span class="bcp14">MUST</span> accept
 whichever bucket it appears in.<a href="#section-3.2-4" class="pilcrow">¶</a></p>
 <p id="section-3.2-5">The <code>x5chain</code> (<span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>) is a <code>COSE_X509</code> value, ordered leaf-first:
@@ -1591,7 +1604,20 @@ certificate and every intermediate CA in the path; only the self-signed
 root <span class="bcp14">MAY</span> be omitted -- to save bytes when the Verifier holds it out of
 band. Omitting the root from a two-certificate chain leaves a single
 certificate, which is then carried in the bare-<code>bstr</code> form (a
-one-element array is not a valid <code>COSE_X509</code>).<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+one-element array is not a valid <code>COSE_X509</code>).
+A Verifier <span class="bcp14">MUST</span> verify the signature with the public key of the leaf certificate and <span class="bcp14">MUST</span> validate a certification path from the leaf to a configured trust anchor (<span>[<a href="#RFC5280" class="cite xref">RFC5280</a>]</span>, Section 6).<a href="#section-3.2-5" class="pilcrow">¶</a></p>
+<p id="section-3.2-6">A producer <span class="bcp14">SHOULD</span> include the <code>x5t</code> header parameter (label 34, <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>) in the protected header.
+Its value is a <code>COSE_CertHash</code> computed over the leaf certificate: the bytes of the first (or only) certificate in <code>x5chain</code>, exactly as carried, without re-encoding.
+The hash algorithm is SHA-384 (<code>-43</code>) or SHA-256 (<code>-16</code>) (<span>[<a href="#RFC9054" class="cite xref">RFC9054</a>]</span>).
+A producer <span class="bcp14">SHOULD</span> use SHA-384, matching the profile's SHA-384 signing algorithm (<a href="#signing-alg" class="auto internal xref">Section 3.3</a>), and <span class="bcp14">MAY</span> use SHA-256, which <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span> requires every application of <code>x5t</code> to support.
+This binds the signature to that exact leaf certificate, which is how a POE meets the requirement of <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>, Section 2, that the end-entity certificate be integrity protected by COSE while <code>x5chain</code> stays in the unprotected header.
+The <code>x5t</code> parameter <span class="bcp14">MUST NOT</span> appear in the unprotected header.
+A Verifier <span class="bcp14">MUST</span> support both hash algorithms.
+When <code>x5t</code> is present, a Verifier <span class="bcp14">MUST</span> hash the leaf certificate with the algorithm <code>x5t</code> names and <span class="bcp14">MUST</span> reject the CoRIM if the result differs from the <code>x5t</code> hash value.
+A Verifier <span class="bcp14">MAY</span>, by local policy, reject a CoRIM that carries no <code>x5t</code>.<a href="#section-3.2-6" class="pilcrow">¶</a></p>
+<p id="section-3.2-7">A producer <span class="bcp14">MAY</span> omit <code>x5t</code> when every CA that certifies its signing key requires proof of possession of the subject's private key, the condition under which <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>, Section 5, does not require the end-entity certificate to be integrity protected by COSE.
+Such a producer can replace the leaf certificate without re-signing (<a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>); see <a href="#ee-cert-binding" class="auto internal xref">Section 7.2</a>.
+A <code>#1.1</code> producer that omits <code>x5t</code> still declares <code>#1.1</code> (<a href="#profile-id" class="auto internal xref">Section 3.5.3</a>).<a href="#section-3.2-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="signing-alg">
@@ -1689,7 +1715,7 @@ platform.<a href="#section-3.5.2-1" class="pilcrow">¶</a></p>
 present and <span class="bcp14">MUST</span> be the literal <span>[<a href="#RFC4151" class="cite xref">RFC4151</a>]</span>-style tag URI:<a href="#section-3.5.3-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="section-3.5.3-2">
 <pre>
-tag:intel.com,2026:tee.poe#1.0
+tag:intel.com,2026:tee.poe#1.1
 </pre><a href="#section-3.5.3-2" class="pilcrow">¶</a>
 </div>
 <p id="section-3.5.3-3">carried as a <code>uri</code> (<code>#6.32(tstr)</code>) -- the <code>uri</code> arm of
@@ -1707,6 +1733,9 @@ with any <code>&lt;minor&gt;</code> -- including one higher than the Verifier's
 built-in maximum -- the Verifier <span class="bcp14">MUST</span> accept the CoRIM and ignore
 any top-level CoRIM keys it does not recognise, subject to the
 "<span class="bcp14">MUST NOT</span> be present" restrictions in this profile.<a href="#section-3.5.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.5.3-5">Revision <code>#1.1</code> adds the protected <code>x5t</code> header parameter (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>) to revision <code>#1.0</code>.
+It is a <code>&lt;minor&gt;</code> bump: a <code>#1.0</code> Verifier ignores <code>x5t</code>, so the binding it provides holds only at <code>#1.1</code> Verifiers, and a <code>#1.1</code> Verifier accepts a <code>#1.0</code> POE that carries no <code>x5t</code>.
+A <code>#1.1</code> Verifier applies the <code>x5t</code> rules whichever <code>&lt;minor&gt;</code> a POE declares.<a href="#section-3.5.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rim-validity">
@@ -1729,10 +1758,13 @@ certificate (<span>[<a href="#SGX-PCK" class="cite xref">SGX-PCK</a>]</span>) st
 default lifetime is <code>P5Y</code>; issuers with a scheduled re-issuance
 pipeline <span class="bcp14">SHOULD</span> override it to match their cadence.<a href="#section-3.5.4-2" class="pilcrow">¶</a></p>
 <p id="section-3.5.4-3"><code>rim-validity</code> is the semantic lifetime of the (PIID, owner) binding
-and is independent of the COSE signing-chain validity. An issuer <span class="bcp14">MAY</span>
-assert a multi-year <code>rim-validity</code> signed by a shorter-lived chain,
-expecting to refresh the unprotected <code>x5chain</code> (re-certify the same
-signing key) without re-signing the endorsement. The Verifier <span class="bcp14">MUST</span>
+and is independent of the COSE signing-chain validity.
+An issuer <span class="bcp14">MAY</span> assert a multi-year <code>rim-validity</code> signed by a shorter-lived chain, and refresh the unprotected <code>x5chain</code> as its certificates expire.
+With <code>x5t</code> present (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>), the leaf certificate is fixed, and through its issuer name and signature, so are the name and key of the CA that issued it.
+Every CA certificate in the path, that CA's own included, can still be replaced without re-signing as long as that CA keeps its name and key, for example when a CA certificate is renewed or cross-certified, or the root above it rolls over.
+Serving a re-certified leaf requires re-signing the POE, so with <code>x5t</code> the effective lifetime of a POE cannot exceed the leaf certificate's <code>notAfter</code>, whatever its <code>rim-validity</code>.
+A producer that omits <code>x5t</code> can also replace the leaf without re-signing (<a href="#ee-cert-binding" class="auto internal xref">Section 7.2</a>).
+The Verifier <span class="bcp14">MUST</span>
 intersect <code>rim-validity</code> with the <code>max(cert.notBefore)</code>..<code>min(cert.notAfter)</code>
 window across the <code>x5chain</code> and <span class="bcp14">MUST</span> reject the CoRIM if the
 intersection is empty or if the caller-supplied verification
@@ -2004,6 +2036,7 @@ readability.<a href="#section-5-1" class="pilcrow">¶</a></p>
     / CWT-Claims / 15  : {
       / iss / 1 : "csp.example"
     },
+    / x5t / 34         : [ -43, h'...' ],  ; SHA-384 of x5chain leaf
     / tee.refresh-uri /
       "tee.refresh-uri" :
       32("https://poe.example.com/corims/{PIID}.cbor")
@@ -2067,7 +2100,7 @@ readability.<a href="#section-5-1" class="pilcrow">¶</a></p>
         }
       &gt;&gt; )
     ],
-    / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.0"),
+    / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.1"),
     / rim-validity / 4 : {
       / not-before / 0 : 1(1780358400),  ; 2026-06-02T00:00:00Z
       / not-after  / 1 : 1(1938124800)   ; 2031-06-02T00:00:00Z
@@ -2109,8 +2142,9 @@ endorsed owner identity to the caller.<a href="#section-6-2.1.2.2.1" class="pilc
 </li>
           </ul>
 <p id="section-6-2.1.3">
-Both tools track the <code>tag:intel.com,2026:tee.poe#1.0</code> profile
-defined here.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
+Both tools track the <code>tag:intel.com,2026:tee.poe#1.1</code> profile
+defined here.
+The generator emits a protected SHA-384 <code>x5t</code> (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>) by default.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
@@ -2132,54 +2166,73 @@ trust hierarchy. Operational mechanisms for distributing Issuer
 trust anchors are deployment-specific.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="issuer-is-not-necessarily-owner">
+<div id="ee-cert-binding">
 <section id="section-7.2">
-        <h3 id="name-issuer-is-not-necessarily-o">
-<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-issuer-is-not-necessarily-o" class="section-name selfRef">Issuer is not necessarily Owner</a>
+        <h3 id="name-end-entity-certificate-bind">
+<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-end-entity-certificate-bind" class="section-name selfRef">End-entity certificate binding</a>
         </h3>
-<p id="section-7.2-1">This profile decouples the Issuer (who signs the CoRIM) from the
+<p id="section-7.2-1"><span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>, Section 2, requires the end-entity certificate carried in <code>x5chain</code> to be integrity protected by COSE.
+This profile keeps <code>x5chain</code> in the unprotected header and meets that requirement with the protected <code>x5t</code> (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>), which binds the signature to one exact leaf certificate.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-2">The signature alone binds only the leaf's public key.
+Without <code>x5t</code>, the leaf can be replaced by any other certificate for the same key, and the signature still verifies.
+<span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>, Section 5, describes the identity-misbinding attack this enables: a CA that does not require proof of possession of the private key can be induced to certify the signer's public key under a different subject.
+In a POE, such a substitution cannot change the bound PIID or the endorsed Owner, both of which are carried in the signed payload (<a href="#conditions" class="auto internal xref">Section 4.3</a>, <a href="#endorsements" class="auto internal xref">Section 4.4</a>).
+It can change the Issuer identity a Verifier surfaces from the leaf Subject (<a href="#endorsements" class="auto internal xref">Section 4.4</a>) and the certificate validity window that is intersected with <code>rim-validity</code> (<a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>).
+Keeping the protected CWT <code>iss</code> equal to the leaf Subject Common Name (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>) lets a Verifier that surfaces both detect a substituted leaf with a different subject.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">Omitting <code>x5t</code> is meant for deployments whose PKI issues signing certificates with lifetimes shorter than the intended <code>rim-validity</code>, and where re-signing every POE on each leaf renewal is impractical, for example with one POE per platform and HSM-held signing keys.
+Such a producer relies on the proof-of-possession condition of <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span>, Section 5, instead of COSE integrity protection of the leaf (<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>).
+Most issuers can avoid the opt-out more cheaply, by using a signing certificate whose validity covers the longest <code>rim-validity</code> they issue, or by re-signing on refresh events they already have, such as Intel TCB Recovery (<a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>).
+Verifiers that enforce <span>[<a href="#RFC9360" class="cite xref">RFC9360</a>]</span> generically, or whose local policy requires <code>x5t</code>, reject a POE without <code>x5t</code>.<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="issuer-is-not-necessarily-owner">
+<section id="section-7.3">
+        <h3 id="name-issuer-is-not-necessarily-o">
+<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-issuer-is-not-necessarily-o" class="section-name selfRef">Issuer is not necessarily Owner</a>
+        </h3>
+<p id="section-7.3-1">This profile decouples the Issuer (who signs the CoRIM) from the
 Owner (whose identity is endorsed), so that a Cloud Service Provider
 or a delegated provisioning service can act as Issuer on the Owner's
 behalf. Relying Parties whose policy requires the Issuer and Owner
 to match (or to satisfy any other relationship) <span class="bcp14">MUST</span> enforce that
 relationship at the policy layer using the Issuer identity surfaced
-by the Verifier (see <a href="#conditions" class="auto internal xref">Section 4.3</a>) and the <code>tee.owner-name</code> claim.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+by the Verifier (see <a href="#conditions" class="auto internal xref">Section 4.3</a>) and the <code>tee.owner-name</code> claim.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="revocation">
-<section id="section-7.3">
+<section id="section-7.4">
         <h3 id="name-revocation">
-<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-revocation" class="section-name selfRef">Revocation</a>
+<a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-revocation" class="section-name selfRef">Revocation</a>
         </h3>
-<p id="section-7.3-1">This profile defines no in-band revocation mechanism for individual
+<p id="section-7.4-1">This profile defines no in-band revocation mechanism for individual
 POEs. Issuers <span class="bcp14">MUST</span> bound POE validity windows for their deployment
 (see <a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>), and <span class="bcp14">SHOULD</span> refresh a POE before its window
 elapses; Intel TCB Recovery is a natural refresh trigger on Intel
-platforms, keeping the POE and PCK certificate in lock-step (<span>[<a href="#SGX-PCK" class="cite xref">SGX-PCK</a>]</span>).<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">A change to the (PIID, Owner) binding requires a new POE,
+platforms, keeping the POE and PCK certificate in lock-step (<span>[<a href="#SGX-PCK" class="cite xref">SGX-PCK</a>]</span>).<a href="#section-7.4-1" class="pilcrow">¶</a></p>
+<p id="section-7.4-2">A change to the (PIID, Owner) binding requires a new POE,
 yielding a new <code>tag-id</code> (see <a href="#tag-identity" class="auto internal xref">Section 4.1</a>); on an ownership change
 an SGX Factory Reset by the platform operator is also recommended, as the
 resulting new PIID naturally orphans every POE bound to the prior one
-(<span>[<a href="#POE-WHITEPAPER" class="cite xref">POE-WHITEPAPER</a>]</span>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
-<p id="section-7.3-3">Standard COSE signing-chain revocation (CRL, OCSP) applies to the
+(<span>[<a href="#POE-WHITEPAPER" class="cite xref">POE-WHITEPAPER</a>]</span>).<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+<p id="section-7.4-3">Standard COSE signing-chain revocation (CRL, OCSP) applies to the
 Issuer certificate chain. Issuers can also use their CA layout to scope
 revocation -- e.g. dedicating an intermediate CA to a fleet, tenant,
 or issuance batch so one revocation invalidates every POE issued
-under it.<a href="#section-7.3-3" class="pilcrow">¶</a></p>
+under it.<a href="#section-7.4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="piid-confidentiality">
-<section id="section-7.4">
+<section id="section-7.5">
         <h3 id="name-piid-confidentiality">
-<a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-piid-confidentiality" class="section-name selfRef">PIID confidentiality</a>
+<a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-piid-confidentiality" class="section-name selfRef">PIID confidentiality</a>
         </h3>
-<p id="section-7.4-1">The PIID is a per-instance identifier that can be used to track a
+<p id="section-7.5-1">The PIID is a per-instance identifier that can be used to track a
 platform across attestation flows. A POE makes the
 PIID-Owner binding publicly visible to any party that receives the
 CoRIM. Issuers that distribute POEs to untrusted parties <span class="bcp14">SHOULD</span>
-consider whether this disclosure is acceptable in their threat model.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
-<p id="section-7.4-2">Note that an SGX Factory Reset establishes a new PIID
-(<span>[<a href="#POE-WHITEPAPER" class="cite xref">POE-WHITEPAPER</a>]</span>), bounding that correlation.<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+consider whether this disclosure is acceptable in their threat model.<a href="#section-7.5-1" class="pilcrow">¶</a></p>
+<p id="section-7.5-2">Note that an SGX Factory Reset establishes a new PIID
+(<span>[<a href="#POE-WHITEPAPER" class="cite xref">POE-WHITEPAPER</a>]</span>), bounding that correlation.<a href="#section-7.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2191,7 +2244,7 @@ consider whether this disclosure is acceptable in their threat model.<a href="#s
       </h2>
 <p id="section-8-1">This document requests no IANA action.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <p id="section-8-2">The profile identifier (<a href="#profile-id" class="auto internal xref">Section 3.5.3</a>) is an <span>[<a href="#RFC4151" class="cite xref">RFC4151</a>]</span> tag URI
-(<code>tag:intel.com,2026:tee.poe#1.0</code>); per RFC 4151, no registration is
+(<code>tag:intel.com,2026:tee.poe#1.1</code>); per RFC 4151, no registration is
 required. The DNS authority <code>intel.com</code> is under the control of Intel
 Corporation, and the year <code>2026</code> pins the allocation per RFC 4151,
 Section 2.4.<a href="#section-8-2" class="pilcrow">¶</a></p>
@@ -2270,6 +2323,10 @@ entry for <code>-101</code> accordingly without affecting IANA.<a href="#section
 <dt id="RFC9053">[RFC9053]</dt>
         <dd>
 <span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Initial Algorithms"</span>, <span class="seriesInfo">RFC 9053</span>, <span class="seriesInfo">DOI 10.17487/RFC9053</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9053">https://www.rfc-editor.org/rfc/rfc9053</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9054">[RFC9054]</dt>
+        <dd>
+<span class="refAuthor">Schaad, J.</span>, <span class="refTitle">"CBOR Object Signing and Encryption (COSE): Hash Algorithms"</span>, <span class="seriesInfo">RFC 9054</span>, <span class="seriesInfo">DOI 10.17487/RFC9054</span>, <time datetime="2022-08" class="refDate">August 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9054">https://www.rfc-editor.org/rfc/rfc9054</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9360">[RFC9360]</dt>
         <dd>
@@ -2357,12 +2414,16 @@ and <code>corim-id</code> (<a href="#corim-id" class="auto internal xref">Sectio
 validity (<a href="#rim-validity" class="auto internal xref">Section 3.5.4</a>);<a href="#appendix-A-4.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-4.4">
-          <p id="appendix-A-4.4.1">the <code>mkey</code> string recommendations of <code>"tee.poe.platform-binding"</code>
-and <code>"tee.poe.ownership-claims"</code> (<a href="#conditions" class="auto internal xref">Section 4.3</a>, <a href="#endorsements" class="auto internal xref">Section 4.4</a>);<a href="#appendix-A-4.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-4.4.1">the match between <code>x5t</code> and the <code>x5chain</code> leaf certificate
+(<a href="#signer-metadata" class="auto internal xref">Section 3.2</a>);<a href="#appendix-A-4.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-4.5">
-          <p id="appendix-A-4.5.1">the empty-<code>crit</code> requirement on the COSE protected header
-(<a href="#conformance" class="auto internal xref">Section 3.1</a>).<a href="#appendix-A-4.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-A-4.5.1">the <code>mkey</code> string recommendations of <code>"tee.poe.platform-binding"</code>
+and <code>"tee.poe.ownership-claims"</code> (<a href="#conditions" class="auto internal xref">Section 4.3</a>, <a href="#endorsements" class="auto internal xref">Section 4.4</a>);<a href="#appendix-A-4.5.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-A-4.6">
+          <p id="appendix-A-4.6.1">the empty-<code>crit</code> requirement on the COSE protected header
+(<a href="#conformance" class="auto internal xref">Section 3.1</a>).<a href="#appendix-A-4.6.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <span id="name-poe-profile-cddl-self-conta"></span><figure id="figure-5">
@@ -2370,7 +2431,7 @@ and <code>"tee.poe.ownership-claims"</code> (<a href="#conditions" class="auto i
 <pre>
 ; ============================================================
 ; POE CoRIM profile -- CDDL
-; Profile identifier: "tag:intel.com,2026:tee.poe#1.0"
+; Profile identifier: "tag:intel.com,2026:tee.poe#1.1"
 ; Narrowing of draft-ietf-rats-corim-10 ([CoRIM]), "base" below.
 ; Specified by Internet-Draft draft-bzb-rats-intel-poe-endorsements
 ; ("the draft"); bare section names below are its sections.
@@ -2397,7 +2458,7 @@ and <code>"tee.poe.ownership-claims"</code> (<a href="#conditions" class="auto i
 ;   [COSE]  RFC 9052 -- the #6.18 COSE_Sign1 envelope and its
 ;           protected/unprotected header label assignments.
 ;
-; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.0
+; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.1
 ; producer emits exactly these keys", not "a verifier rejects
 ; anything else" (a closed map cannot say "ignore unknowns EXCEPT
 ; one key"). Verifier tolerance is normative in the draft's
@@ -2441,7 +2502,7 @@ uuid-type  = bytes .size 16   ; untagged UUID (any version)
 ; --- Profile identifier (RFC 4151 tag URI). Carried through the
 ; --- `uri` arm of base CoRIM's $profile-type-choice, hence #6.32
 
-poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.0")
+poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.1")
 
 ; --- OID byte strings (informational; literal pinning is
 ; --- normative in prose, not in CDDL).
@@ -2472,6 +2533,13 @@ poe-protected-header-map = {
                                     ; exactly one bucket, never
                                     ; both (see Signer metadata).
   15 =&gt; poe-cwt-claims-map,         ; CWT-Claims (REQUIRED)
+  ? 34 ^ =&gt; poe-x5t,                ; x5t ([RFC9360]): hash of the
+                                    ; x5chain leaf. SHOULD be
+                                    ; present; protected map ONLY
+                                    ; (see Signer metadata). The cut
+                                    ; (^) stops a malformed value
+                                    ; from falling through to the
+                                    ; wildcard below.
   ? 8 =&gt; bstr .cbor poe-corim-meta-map,  ; corim-meta (legacy)
   ? "tee.refresh-uri" =&gt; #6.32(tstr),    ; optional refresh URI
   * cose-label =&gt; any               ; future profile-private only
@@ -2482,6 +2550,13 @@ poe-cwt-claims-map = {
   ; closed map: no extension point; adding claims needs a
   ; profile version bump. (no nbf/5, exp/4 -- see Signer metadata)
 }
+
+; COSE_CertHash ([RFC9360]) narrowed to two hashes ([RFC9054]),
+; computed over the x5chain leaf (its first, or only, certificate)
+; exactly as carried: SHA-384 (-43, RECOMMENDED: matches alg) or
+; SHA-256 (-16, which RFC 9360 requires x5t users to support).
+; Verifiers MUST support both and reject any other algorithm.
+poe-x5t = [ -43, bstr .size 48 ] / [ -16, bstr .size 32 ]
 
 poe-corim-meta-map = {
   0 =&gt; poe-signer-map,              ; signer (REQUIRED if present)
@@ -2507,7 +2582,9 @@ poe-unprotected-header-map = {
   ? 4 =&gt; bstr,               ; kid MAY sit here instead of the
                              ; protected map (symmetric; exactly
                              ; one bucket).
-  * cose-label =&gt; any
+  * ((int .ne 34) / tstr) =&gt; any   ; any label but x5t (34), which
+                                   ; MUST sit in the protected map
+                                   ; (see Signer metadata).
 }
 
 ; ------------------------------------------------------------
@@ -2532,7 +2609,7 @@ poe-unsigned-corim-map = {
                                     ; (base: [+ corim-entity-map] --
                                     ;  `role` key 2 is MANDATORY)
   ; Unknown keys: base decides -- rejected unless base defines them,
-  ; so a FUTURE base needs no respin here. #1.0 producers SHOULD NOT
+  ; so a FUTURE base needs no respin here. #1.1 producers SHOULD NOT
   ; emit them (Conformance).
   * (int / tstr) =&gt; any
 }

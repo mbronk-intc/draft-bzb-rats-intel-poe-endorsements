@@ -5,8 +5,8 @@
 Remote ATtestation ProcedureS                                   M. Bronk
 Internet-Draft                                              P. Zmijewski
 Intended status: Informational                                 J. Beaney
-Expires: 1 April 2027                                  Intel Corporation
-                                                       28 September 2026
+Expires: 20 June 2027                                  Intel Corporation
+                                                        17 December 2026
 
 
     A CoRIM Profile for Intel Platform Ownership Endorsements (POE)
@@ -54,7 +54,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 1 April 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -95,9 +95,10 @@ Table of Contents
    6.  Implementation Status
    7.  Security Considerations
      7.1.  Issuer trust
-     7.2.  Issuer is not necessarily Owner
-     7.3.  Revocation
-     7.4.  PIID confidentiality
+     7.2.  End-entity certificate binding
+     7.3.  Issuer is not necessarily Owner
+     7.4.  Revocation
+     7.5.  PIID confidentiality
    8.  IANA Considerations
    9.  References
      9.1.  Normative References
@@ -206,7 +207,7 @@ Table of Contents
    / corim-map / {
      / id           / 0 : ...,            ; per-instance identifier
      / tags         / 1 : [ << concise-mid-tag >> ],
-     / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.0"),
+     / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.1"),
      / rim-validity / 4 : { ... }         ; endorsement validity window
    }
 
@@ -233,14 +234,14 @@ Table of Contents
    Section 3.5.3).
 
    The accompanying CDDL (Appendix A) is a _producer_ (emission)
-   grammar: its closed maps state what a conformant #1.0 producer emits,
+   grammar: its closed maps state what a conformant #1.1 producer emits,
    not what a Verifier rejects.  Verifier tolerance is normative in this
    section and is not expressible in CDDL, as a closed map cannot admit
    unknown members while still constraining the known ones.
 
 3.1.1.  Producer requirements
 
-   A producer conforming to this profile (version #1.0) SHOULD NOT emit
+   A producer conforming to this profile (version #1.1) SHOULD NOT emit
    top-level CoRIM keys other than those this profile defines
    (Section 3.5.1, Section 3.5.2, Section 3.5.3, Section 3.5.4, and the
    optional base fields below), and MUST NOT:
@@ -273,7 +274,14 @@ Table of Contents
 
    *  a / profile / 3 mismatch;
 
-   *  a cardinality violation (Section 3.5.2, Section 4.2); or
+   *  a cardinality violation (Section 3.5.2, Section 4.2);
+
+   *  an x5t in the unprotected header, including one present in both
+      headers ([RFC9052], Section 3);
+
+   *  a protected x5t with a hash algorithm other than SHA-384 (-43) or
+      SHA-256 (-16), a hash value of the wrong length, or a hash value
+      that does not match the x5chain leaf certificate (Section 3.2); or
 
    *  a measurement-map.authorized-by (issuer authorisation is conveyed
       by the COSE x5chain trust chain, not by a per-measurement key; see
@@ -333,7 +341,7 @@ Table of Contents
    either the protected or the unprotected header.  The CDDL lists it as
    optional (? 4 => bstr) in both maps, but kid MUST appear in exactly
    one -- never both, never neither (a constraint the CDDL cannot
-   express).  The Intel #1.0 generator emits it in the protected header;
+   express).  The Intel generator emits it in the protected header;
    either placement is conformant and a Verifier MUST accept whichever
    bucket it appears in.
 
@@ -344,7 +352,36 @@ Table of Contents
    signed root MAY be omitted -- to save bytes when the Verifier holds
    it out of band.  Omitting the root from a two-certificate chain
    leaves a single certificate, which is then carried in the bare-bstr
-   form (a one-element array is not a valid COSE_X509).
+   form (a one-element array is not a valid COSE_X509).  A Verifier MUST
+   verify the signature with the public key of the leaf certificate and
+   MUST validate a certification path from the leaf to a configured
+   trust anchor ([RFC5280], Section 6).
+
+   A producer SHOULD include the x5t header parameter (label 34,
+   [RFC9360]) in the protected header.  Its value is a COSE_CertHash
+   computed over the leaf certificate: the bytes of the first (or only)
+   certificate in x5chain, exactly as carried, without re-encoding.  The
+   hash algorithm is SHA-384 (-43) or SHA-256 (-16) ([RFC9054]).  A
+   producer SHOULD use SHA-384, matching the profile's SHA-384 signing
+   algorithm (Section 3.3), and MAY use SHA-256, which [RFC9360]
+   requires every application of x5t to support.  This binds the
+   signature to that exact leaf certificate, which is how a POE meets
+   the requirement of [RFC9360], Section 2, that the end-entity
+   certificate be integrity protected by COSE while x5chain stays in the
+   unprotected header.  The x5t parameter MUST NOT appear in the
+   unprotected header.  A Verifier MUST support both hash algorithms.
+   When x5t is present, a Verifier MUST hash the leaf certificate with
+   the algorithm x5t names and MUST reject the CoRIM if the result
+   differs from the x5t hash value.  A Verifier MAY, by local policy,
+   reject a CoRIM that carries no x5t.
+
+   A producer MAY omit x5t when every CA that certifies its signing key
+   requires proof of possession of the subject's private key, the
+   condition under which [RFC9360], Section 5, does not require the end-
+   entity certificate to be integrity protected by COSE.  Such a
+   producer can replace the leaf certificate without re-signing
+   (Section 3.5.4); see Section 7.2.  A #1.1 producer that omits x5t
+   still declares #1.1 (Section 3.5.3).
 
 3.3.  Signing algorithm
 
@@ -419,7 +456,7 @@ Table of Contents
    The CoRIM profile field (key 3, profile-type-choice) MUST be present
    and MUST be the literal [RFC4151]-style tag URI:
 
-   tag:intel.com,2026:tee.poe#1.0
+   tag:intel.com,2026:tee.poe#1.1
 
    carried as a uri (#6.32(tstr)) -- the uri arm of profile-type-choice
    ([CoRIM], Appendix A).  The fragment carries a #<major>.<minor>
@@ -437,6 +474,12 @@ Table of Contents
    Verifier MUST accept the CoRIM and ignore any top-level CoRIM keys it
    does not recognise, subject to the "MUST NOT be present" restrictions
    in this profile.
+
+   Revision #1.1 adds the protected x5t header parameter (Section 3.2)
+   to revision #1.0.  It is a <minor> bump: a #1.0 Verifier ignores x5t,
+   so the binding it provides holds only at #1.1 Verifiers, and a #1.1
+   Verifier accepts a #1.0 POE that carries no x5t.  A #1.1 Verifier
+   applies the x5t rules whichever <minor> a POE declares.
 
 3.5.4.  Validity
 
@@ -457,13 +500,22 @@ Table of Contents
 
    rim-validity is the semantic lifetime of the (PIID, owner) binding
    and is independent of the COSE signing-chain validity.  An issuer MAY
-   assert a multi-year rim-validity signed by a shorter-lived chain,
-   expecting to refresh the unprotected x5chain (re-certify the same
-   signing key) without re-signing the endorsement.  The Verifier MUST
-   intersect rim-validity with the
-   max(cert.notBefore)..min(cert.notAfter) window across the x5chain and
-   MUST reject the CoRIM if the intersection is empty or if the caller-
-   supplied verification timestamp falls outside it.
+   assert a multi-year rim-validity signed by a shorter-lived chain, and
+   refresh the unprotected x5chain as its certificates expire.  With x5t
+   present (Section 3.2), the leaf certificate is fixed, and through its
+   issuer name and signature, so are the name and key of the CA that
+   issued it.  Every CA certificate in the path, that CA's own included,
+   can still be replaced without re-signing as long as that CA keeps its
+   name and key, for example when a CA certificate is renewed or cross-
+   certified, or the root above it rolls over.  Serving a re-certified
+   leaf requires re-signing the POE, so with x5t the effective lifetime
+   of a POE cannot exceed the leaf certificate's notAfter, whatever its
+   rim-validity.  A producer that omits x5t can also replace the leaf
+   without re-signing (Section 7.2).  The Verifier MUST intersect rim-
+   validity with the max(cert.notBefore)..min(cert.notAfter) window
+   across the x5chain and MUST reject the CoRIM if the intersection is
+   empty or if the caller-supplied verification timestamp falls outside
+   it.
 
 4.  POE CoMID Encoding
 
@@ -680,6 +732,7 @@ Table of Contents
        / CWT-Claims / 15  : {
          / iss / 1 : "csp.example"
        },
+       / x5t / 34         : [ -43, h'...' ],  ; SHA-384 of x5chain leaf
        / tee.refresh-uri /
          "tee.refresh-uri" :
          32("https://poe.example.com/corims/{PIID}.cbor")
@@ -743,7 +796,7 @@ Table of Contents
            }
          >> )
        ],
-       / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.0"),
+       / profile      / 3 : 32("tag:intel.com,2026:tee.poe#1.1"),
        / rim-validity / 4 : {
          / not-before / 0 : 1(1780358400),  ; 2026-06-02T00:00:00Z
          / not-after  / 1 : 1(1938124800)   ; 2031-06-02T00:00:00Z
@@ -773,8 +826,9 @@ Table of Contents
          matches its bound PIID against attestation Evidence, and
          surfaces the endorsed owner identity to the caller.
 
-      Both tools track the tag:intel.com,2026:tee.poe#1.0 profile
-      defined here.
+      Both tools track the tag:intel.com,2026:tee.poe#1.1 profile
+      defined here.  The generator emits a protected SHA-384 x5t
+      (Section 3.2) by default.
 
 7.  Security Considerations
 
@@ -786,7 +840,43 @@ Table of Contents
    trust hierarchy.  Operational mechanisms for distributing Issuer
    trust anchors are deployment-specific.
 
-7.2.  Issuer is not necessarily Owner
+7.2.  End-entity certificate binding
+
+   [RFC9360], Section 2, requires the end-entity certificate carried in
+   x5chain to be integrity protected by COSE.  This profile keeps
+   x5chain in the unprotected header and meets that requirement with the
+   protected x5t (Section 3.2), which binds the signature to one exact
+   leaf certificate.
+
+   The signature alone binds only the leaf's public key.  Without x5t,
+   the leaf can be replaced by any other certificate for the same key,
+   and the signature still verifies.  [RFC9360], Section 5, describes
+   the identity-misbinding attack this enables: a CA that does not
+   require proof of possession of the private key can be induced to
+   certify the signer's public key under a different subject.  In a POE,
+   such a substitution cannot change the bound PIID or the endorsed
+   Owner, both of which are carried in the signed payload (Section 4.3,
+   Section 4.4).  It can change the Issuer identity a Verifier surfaces
+   from the leaf Subject (Section 4.4) and the certificate validity
+   window that is intersected with rim-validity (Section 3.5.4).
+   Keeping the protected CWT iss equal to the leaf Subject Common Name
+   (Section 3.2) lets a Verifier that surfaces both detect a substituted
+   leaf with a different subject.
+
+   Omitting x5t is meant for deployments whose PKI issues signing
+   certificates with lifetimes shorter than the intended rim-validity,
+   and where re-signing every POE on each leaf renewal is impractical,
+   for example with one POE per platform and HSM-held signing keys.
+   Such a producer relies on the proof-of-possession condition of
+   [RFC9360], Section 5, instead of COSE integrity protection of the
+   leaf (Section 3.2).  Most issuers can avoid the opt-out more cheaply,
+   by using a signing certificate whose validity covers the longest rim-
+   validity they issue, or by re-signing on refresh events they already
+   have, such as Intel TCB Recovery (Section 3.5.4).  Verifiers that
+   enforce [RFC9360] generically, or whose local policy requires x5t,
+   reject a POE without x5t.
+
+7.3.  Issuer is not necessarily Owner
 
    This profile decouples the Issuer (who signs the CoRIM) from the
    Owner (whose identity is endorsed), so that a Cloud Service Provider
@@ -796,7 +886,7 @@ Table of Contents
    relationship at the policy layer using the Issuer identity surfaced
    by the Verifier (see Section 4.3) and the tee.owner-name claim.
 
-7.3.  Revocation
+7.4.  Revocation
 
    This profile defines no in-band revocation mechanism for individual
    POEs.  Issuers MUST bound POE validity windows for their deployment
@@ -817,7 +907,7 @@ Table of Contents
    tenant, or issuance batch so one revocation invalidates every POE
    issued under it.
 
-7.4.  PIID confidentiality
+7.5.  PIID confidentiality
 
    The PIID is a per-instance identifier that can be used to track a
    platform across attestation flows.  A POE makes the PIID-Owner
@@ -833,7 +923,7 @@ Table of Contents
    This document requests no IANA action.
 
    The profile identifier (Section 3.5.3) is an [RFC4151] tag URI
-   (tag:intel.com,2026:tee.poe#1.0); per RFC 4151, no registration is
+   (tag:intel.com,2026:tee.poe#1.1); per RFC 4151, no registration is
    required.  The DNS authority intel.com is under the control of Intel
    Corporation, and the year 2026 pins the allocation per RFC 4151,
    Section 2.4.
@@ -910,6 +1000,10 @@ Table of Contents
    [RFC9053]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
               Initial Algorithms", RFC 9053, DOI 10.17487/RFC9053,
               August 2022, <https://www.rfc-editor.org/rfc/rfc9053>.
+
+   [RFC9054]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
+              Hash Algorithms", RFC 9054, DOI 10.17487/RFC9054, August
+              2022, <https://www.rfc-editor.org/rfc/rfc9054>.
 
    [RFC9360]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
               Header Parameters for Carrying and Referencing X.509
@@ -991,6 +1085,9 @@ Appendix A.  CDDL
    *  the intersection of rim-validity with the COSE x5chain validity
       (Section 3.5.4);
 
+   *  the match between x5t and the x5chain leaf certificate
+      (Section 3.2);
+
    *  the mkey string recommendations of "tee.poe.platform-binding" and
       "tee.poe.ownership-claims" (Section 4.3, Section 4.4);
 
@@ -999,7 +1096,7 @@ Appendix A.  CDDL
 
    ; ============================================================
    ; POE CoRIM profile -- CDDL
-   ; Profile identifier: "tag:intel.com,2026:tee.poe#1.0"
+   ; Profile identifier: "tag:intel.com,2026:tee.poe#1.1"
    ; Narrowing of draft-ietf-rats-corim-10 ([CoRIM]), "base" below.
    ; Specified by Internet-Draft draft-bzb-rats-intel-poe-endorsements
    ; ("the draft"); bare section names below are its sections.
@@ -1026,7 +1123,7 @@ Appendix A.  CDDL
    ;   [COSE]  RFC 9052 -- the #6.18 COSE_Sign1 envelope and its
    ;           protected/unprotected header label assignments.
    ;
-   ; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.0
+   ; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.1
    ; producer emits exactly these keys", not "a verifier rejects
    ; anything else" (a closed map cannot say "ignore unknowns EXCEPT
    ; one key"). Verifier tolerance is normative in the draft's
@@ -1070,7 +1167,7 @@ Appendix A.  CDDL
    ; --- Profile identifier (RFC 4151 tag URI). Carried through the
    ; --- `uri` arm of base CoRIM's $profile-type-choice, hence #6.32
 
-   poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.0")
+   poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.1")
 
    ; --- OID byte strings (informational; literal pinning is
    ; --- normative in prose, not in CDDL).
@@ -1101,6 +1198,13 @@ Appendix A.  CDDL
                                        ; exactly one bucket, never
                                        ; both (see Signer metadata).
      15 => poe-cwt-claims-map,         ; CWT-Claims (REQUIRED)
+     ? 34 ^ => poe-x5t,                ; x5t ([RFC9360]): hash of the
+                                       ; x5chain leaf. SHOULD be
+                                       ; present; protected map ONLY
+                                       ; (see Signer metadata). The cut
+                                       ; (^) stops a malformed value
+                                       ; from falling through to the
+                                       ; wildcard below.
      ? 8 => bstr .cbor poe-corim-meta-map,  ; corim-meta (legacy)
      ? "tee.refresh-uri" => #6.32(tstr),    ; optional refresh URI
      * cose-label => any               ; future profile-private only
@@ -1111,6 +1215,13 @@ Appendix A.  CDDL
      ; closed map: no extension point; adding claims needs a
      ; profile version bump. (no nbf/5, exp/4 -- see Signer metadata)
    }
+
+   ; COSE_CertHash ([RFC9360]) narrowed to two hashes ([RFC9054]),
+   ; computed over the x5chain leaf (its first, or only, certificate)
+   ; exactly as carried: SHA-384 (-43, RECOMMENDED: matches alg) or
+   ; SHA-256 (-16, which RFC 9360 requires x5t users to support).
+   ; Verifiers MUST support both and reject any other algorithm.
+   poe-x5t = [ -43, bstr .size 48 ] / [ -16, bstr .size 32 ]
 
    poe-corim-meta-map = {
      0 => poe-signer-map,              ; signer (REQUIRED if present)
@@ -1136,7 +1247,9 @@ Appendix A.  CDDL
      ? 4 => bstr,               ; kid MAY sit here instead of the
                                 ; protected map (symmetric; exactly
                                 ; one bucket).
-     * cose-label => any
+     * ((int .ne 34) / tstr) => any   ; any label but x5t (34), which
+                                      ; MUST sit in the protected map
+                                      ; (see Signer metadata).
    }
 
    ; ------------------------------------------------------------
@@ -1161,7 +1274,7 @@ Appendix A.  CDDL
                                        ; (base: [+ corim-entity-map] --
                                        ;  `role` key 2 is MANDATORY)
      ; Unknown keys: base decides -- rejected unless base defines them,
-     ; so a FUTURE base needs no respin here. #1.0 producers SHOULD NOT
+     ; so a FUTURE base needs no respin here. #1.1 producers SHOULD NOT
      ; emit them (Conformance).
      * (int / tstr) => any
    }
