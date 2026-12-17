@@ -34,6 +34,13 @@ required in exactly one). Both alg code points are accepted (ESP384 preferred,
 ES384 legacy) — see the draft's *Signing algorithm* section. The two pairs
 together prove the grammar admits either combination against real crypto.
 
+These actuals were emitted for profile revision `#1.0`, so they carry
+`tag:intel.com,2026:tee.poe#1.0` and no protected `x5t` (label 34), which
+revision `#1.1` adds as a SHOULD.
+A Verifier accepts any `#1.<minor>`, so the suite validates them against the
+current grammar with only the profile identifier widened to admit `#1.0`.
+Replace them with `#1.1` actuals carrying `x5t` once the Intel tooling emits it.
+
 ## `deprecated/`
 
 Samples that were conformant under an **earlier draft revision** but are rejected

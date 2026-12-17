@@ -1,6 +1,6 @@
 ; ============================================================
 ; POE CoRIM profile -- CDDL
-; Profile identifier: "tag:intel.com,2026:tee.poe#1.0"
+; Profile identifier: "tag:intel.com,2026:tee.poe#1.1"
 ; Narrowing of draft-ietf-rats-corim-10 ([CoRIM]), "base" below.
 ; Specified by Internet-Draft draft-bzb-rats-intel-poe-endorsements
 ; ("the draft"); bare section names below are its sections.
@@ -27,7 +27,7 @@
 ;   [COSE]  RFC 9052 -- the #6.18 COSE_Sign1 envelope and its
 ;           protected/unprotected header label assignments.
 ;
-; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.0
+; Scope: PRODUCER (emission) grammar -- closed maps mean "a #1.1
 ; producer emits exactly these keys", not "a verifier rejects
 ; anything else" (a closed map cannot say "ignore unknowns EXCEPT
 ; one key"). Verifier tolerance is normative in the draft's
@@ -71,7 +71,7 @@ uuid-type  = bytes .size 16   ; untagged UUID (any version)
 ; --- Profile identifier (RFC 4151 tag URI). Carried through the
 ; --- `uri` arm of base CoRIM's $profile-type-choice, hence #6.32
 
-poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.0")
+poe-profile-id = #6.32("tag:intel.com,2026:tee.poe#1.1")
 
 ; --- OID byte strings (informational; literal pinning is
 ; --- normative in prose, not in CDDL).
@@ -102,6 +102,13 @@ poe-protected-header-map = {
                                     ; exactly one bucket, never
                                     ; both (see Signer metadata).
   15 => poe-cwt-claims-map,         ; CWT-Claims (REQUIRED)
+  ? 34 ^ => poe-x5t,                ; x5t ([RFC9360]): hash of the
+                                    ; x5chain leaf. SHOULD be
+                                    ; present; protected map ONLY
+                                    ; (see Signer metadata). The cut
+                                    ; (^) stops a malformed value
+                                    ; from falling through to the
+                                    ; wildcard below.
   ? 8 => bstr .cbor poe-corim-meta-map,  ; corim-meta (legacy)
   ? "tee.refresh-uri" => #6.32(tstr),    ; optional refresh URI
   * cose-label => any               ; future profile-private only
@@ -112,6 +119,13 @@ poe-cwt-claims-map = {
   ; closed map: no extension point; adding claims needs a
   ; profile version bump. (no nbf/5, exp/4 -- see Signer metadata)
 }
+
+; COSE_CertHash ([RFC9360]) narrowed to two hashes ([RFC9054]),
+; computed over the x5chain leaf (its first, or only, certificate)
+; exactly as carried: SHA-384 (-43, RECOMMENDED: matches alg) or
+; SHA-256 (-16, which RFC 9360 requires x5t users to support).
+; Verifiers MUST support both and reject any other algorithm.
+poe-x5t = [ -43, bstr .size 48 ] / [ -16, bstr .size 32 ]
 
 poe-corim-meta-map = {
   0 => poe-signer-map,              ; signer (REQUIRED if present)
@@ -137,7 +151,9 @@ poe-unprotected-header-map = {
   ? 4 => bstr,               ; kid MAY sit here instead of the
                              ; protected map (symmetric; exactly
                              ; one bucket).
-  * cose-label => any
+  * ((int .ne 34) / tstr) => any   ; any label but x5t (34), which
+                                   ; MUST sit in the protected map
+                                   ; (see Signer metadata).
 }
 
 ; ------------------------------------------------------------
@@ -162,7 +178,7 @@ poe-unsigned-corim-map = {
                                     ; (base: [+ corim-entity-map] --
                                     ;  `role` key 2 is MANDATORY)
   ; Unknown keys: base decides -- rejected unless base defines them,
-  ; so a FUTURE base needs no respin here. #1.0 producers SHOULD NOT
+  ; so a FUTURE base needs no respin here. #1.1 producers SHOULD NOT
   ; emit them (Conformance).
   * (int / tstr) => any
 }
