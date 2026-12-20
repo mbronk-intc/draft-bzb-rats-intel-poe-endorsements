@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T04:44:43.318913+00:00",
+  "timestamp": "2026-12-20T03:45:36.134371+00:00",
   "repo": "mbronk-intc/draft-bzb-rats-intel-poe-endorsements",
   "labels": [
     {
@@ -50,5 +50,32 @@
     }
   ],
   "issues": [],
-  "pulls": []
+  "pulls": [
+    {
+      "number": 1,
+      "id": "PR_kwDOTTm4SM8AAAABXtQj0A",
+      "title": "x5t: bind the x5chain leaf in the protected header (profile #1.1)",
+      "url": "https://github.com/mbronk-intc/draft-bzb-rats-intel-poe-endorsements/pull/1",
+      "state": "OPEN",
+      "author": "mbronk-intc",
+      "authorAssociation": "OWNER",
+      "assignees": [],
+      "labels": [],
+      "body": "## Why\n\nRFC 9360, Section 2, requires the end-entity certificate carried in `x5chain` to be integrity protected by COSE: a protected `x5chain`, a protected `x5t`, or external AAD.\nThe profile keeps `x5chain` in the unprotected header on purpose, so the chain can be refreshed without re-signing, but nothing in the protected header bound the leaf certificate.\nThe signature alone binds only the leaf's public key (as does `kid`), so the leaf could be swapped for another certificate over the same key.\nThis came up in review of unprotected `x5chain` support in [veraison/corim-rs#76](https://github.com/veraison/corim-rs/pull/76), which will enforce `x5t`.\n\n## What\n\nThis adds an optional protected `x5t` (label 34) over the `x5chain` leaf and bumps the profile identifier to `tag:intel.com,2026:tee.poe#1.1`.\n\n- **Producer:** SHOULD emit `x5t` in the protected header, hashing the first (or only) `x5chain` certificate exactly as carried.\n  SHA-384 (`-43`) is RECOMMENDED, matching the signing algorithm; SHA-256 (`-16`) is allowed, as RFC 9360 requires `x5t` users to support it.\n  The list is closed, like the `alg` list.\n  A producer MAY omit `x5t` when every CA certifying its signing key requires proof of possession, the condition of RFC 9360, Section 5.\n- **Verifier:** MUST support both hashes and check `x5t` when present.\n  It MUST reject another hash algorithm, a wrong-length value, a mismatching value, and an `x5t` in the unprotected header.\n  It MAY require `x5t` by local policy.\n  The text also states that the signature is verified with the leaf key and a path is validated to a trust anchor.\n- **Versioning:** a minor bump.\n  A `#1.0` Verifier ignores `x5t`; a `#1.1` Verifier accepts a `#1.0` POE without it.\n- **Validity:** with `x5t`, every CA certificate stays replaceable without re-signing as long as the leaf's issuing CA keeps its name and key, but the leaf's `notAfter` caps a POE's effective lifetime.\n- **Security Considerations:** new subsection \"End-entity certificate binding\": what a substituted leaf can and cannot change, when the opt-out is meant to be used, and cheaper alternatives to it.\n- **Implementation Status:** the tools track `#1.1` and emit a SHA-384 `x5t` by default.\n- **CDDL:** `? 34 ^ => poe-x5t` in the protected map; the unprotected-map wildcard excludes label 34.\n- **Fixtures and tests:**\n  - The golden fixture carries a SHA-384 `x5t`.\n  - New positives: `poe-golden-x5t-sha256`, `poe-golden-no-x5t`.\n  - New header negatives (SHA-512, wrong length, unprotected), checked against the full envelope.\n  - `scripts/test-cddl.sh` widens only the profile identifier to admit `#1.0`, so the existing real-world examples still validate.\n\n## Checks\n\n- `make test`: pass.\n- `make check-cddl`: OK.\n- kramdown-rfc and xml2rfc render cleanly.\n\n<sub>AI-assisted PR description (Claude Code, Claude Opus 5.5) \u00b7 prepared under my standing PR rules; a draft until I have reviewed it</sub>\n",
+      "createdAt": "2026-12-17T11:53:07Z",
+      "updatedAt": "2026-12-17T11:53:07Z",
+      "baseRepository": "mbronk-intc/draft-bzb-rats-intel-poe-endorsements",
+      "baseRefName": "main",
+      "baseRefOid": "4da3189efd7594dd31a5fdcffdb28ca48e8d1473",
+      "headRepository": "mbronk-intc/draft-bzb-rats-intel-poe-endorsements",
+      "headRefName": "personal/mbronk/poe-x5t",
+      "headRefOid": "ac62abfffedacdf37c9bd1bb63bac44302469155",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
+    }
+  ]
 }
